@@ -66,30 +66,32 @@ html { scrollbar-gutter: stable; }
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s ease, outline-color 0.3s ease;
 }
 .hang img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
-/* Two rows of five: p1 to p5 along the top, p6 to p10 along the bottom, with
+/* Five along the top (p1 to p5) and six along the bottom (p6 to p11), with
    the title in the band between them. */
 .p1  { --x: 10.4; --y: 22.4; --w: 20.4; }
 .p2  { --x: 30.2; --y: 14.6; --w: 17.6; }
 .p3  { --x: 50;   --y: 17;   --w: 19.6; }
 .p4  { --x: 69.8; --y: 14;   --w: 17.4; }
 .p5  { --x: 89.6; --y: 21.8; --w: 20.6; }
-.p6  { --x: 11;   --y: 66;   --w: 19.8; }
-.p7  { --x: 30.6; --y: 72.4; --w: 18; }
-.p8  { --x: 50.2; --y: 73.2; --w: 19.4; }
-.p9  { --x: 70;   --y: 71.8; --w: 17.8; }
-.p10 { --x: 89.4; --y: 66.6; --w: 20.4; }
+.p6  { --x: 9.1;   --y: 66.2; --w: 16.2; }
+.p7  { --x: 25.52; --y: 71.4; --w: 14.8; }
+.p8  { --x: 41.84; --y: 72.6; --w: 16; }
+.p9  { --x: 58.46; --y: 72.4; --w: 15.4; }
+.p10 { --x: 74.38; --y: 70.8; --w: 14.6; }
+.p11 { --x: 90.8;  --y: 66.6; --w: 16.4; }
 @media (orientation: portrait) {
   .wall { --cap: 0.56svh; }
-  .p1  { --x: 30;   --y: 16.6; --w: 50; }
-  .p2  { --x: 78;   --y: 11.8; --w: 32; }
-  .p3  { --x: 77.5; --y: 27.4; --w: 36; }
-  .p4  { --x: 27;   --y: 35;   --w: 41; }
-  .p5  { --x: 73;   --y: 43.6; --w: 41; }
-  .p6  { --x: 27;   --y: 52.8; --w: 43; }
-  .p7  { --x: 74;   --y: 61.2; --w: 39; }
-  .p8  { --x: 28;   --y: 70.4; --w: 43; }
-  .p9  { --x: 75;   --y: 78.6; --w: 35; }
-  .p10 { --x: 27;   --y: 88;   --w: 37; }
+  .p1  { --x: 30;   --y: 15.6; --w: 48; }
+  .p2  { --x: 78;   --y: 11.2; --w: 31; }
+  .p3  { --x: 77;   --y: 25.4; --w: 34; }
+  .p4  { --x: 27;   --y: 32.6; --w: 39; }
+  .p5  { --x: 73;   --y: 40.4; --w: 39; }
+  .p6  { --x: 27;   --y: 48.6; --w: 41; }
+  .p7  { --x: 74;   --y: 56.4; --w: 37; }
+  .p8  { --x: 28;   --y: 64.8; --w: 41; }
+  .p9  { --x: 75;   --y: 72.6; --w: 34; }
+  .p10 { --x: 27;   --y: 81.4; --w: 36; }
+  .p11 { --x: 75;   --y: 89.4; --w: 33; }
 }
 
 /* A small brass plate on the bottom-left corner of each frame: number and
