@@ -2,18 +2,19 @@
 """Render index.html from works.json.
 
 Run from anywhere:  python3 tools/build.py
-A work with a "slot" (1 to 11) hangs on the wall in that place (p1 to p11 in
+The page opens on the KLYP gate (assets/gate.css, assets/gate.js): the KLYP
+Partners logo, drawn from tools/klyp_logo.json, on a dark wall. The code
+WORKS opens the hall: the wall of works and the wall texts below it. A work
+with a "slot" (1 to 11) hangs on the wall in that place (p1 to p11 in
 assets/hub.css: p1 to p5 are the top row from left to right, p6 to p11 the
-bottom row); a work without one appears only in the wall texts. The door is
-the same wall with the lights out, and the hall is the wall lit, with the
-wall texts below it in the order of their numbers. Codes and numbers in
-works.json are the words the door and the hall answer to.
+bottom row); a work without one appears only in the wall texts. Codes and
+numbers in works.json are the words the hall answers to.
 """
 import hashlib
 import html
 import json
 import os
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +35,14 @@ LOCK = ('<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none
         'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         '<rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>')
 HANG_SLOTS = 11
+# The KLYP Partners logo as outlines (K in gold; LYP and PARTNERS, Inc. in white).
+LOGO = json.load(open(os.path.join(ROOT, 'tools', 'klyp_logo.json'), encoding='utf-8'))
+# Lock 14 from the lock sheet: a gold shackle over a white body. The shackle stands
+# open in the hall and shuts when it is pressed.
+LOCK14 = ('<span class="lk"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+          '<g class="sh"><path class="st gold" d="M11.5 18.5V9.5A4.5 4.5 0 0 1 20.5 9.5V14.8"></path></g>'
+          '<g class="bd"><rect class="bf st" x="7.5" y="14" width="17" height="13.5" rx="3"></rect>'
+          '<circle class="fi" cx="16" cy="19.6" r="1.6"></circle><path class="st kh" d="M16 20.6v3"></path></g></svg></span>')
 # Side bearings of Instrument Serif Italic, in em: how far the ink of a glyph
 # sits inside (positive) or past (negative) its own box. The plate pads its
 # first figure and its last letter by these, so the gap between the border and
@@ -45,7 +54,6 @@ RIGHT_BEARING = {'A': 0.039, 'B': -0.006, 'C': -0.042, 'D': 0.005, 'E': -0.045, 
                  'Q': 0.006, 'R': 0.003, 'S': -0.022, 'T': -0.085, 'U': -0.093, 'V': -0.122, 'W': -0.122, 'X': -0.074,
                  'Y': -0.123, 'Z': -0.074, '0': -0.001, '1': -0.015, '2': -0.035, '3': -0.011, '4': -0.019,
                  '5': -0.074, '6': -0.057, '7': -0.1, '8': -0.026, '9': -0.017}
-SEOUL = timezone(timedelta(hours=9))
 
 
 def stamp(rel):
@@ -103,36 +111,73 @@ def wall_text(w):
         '</li>'])
 
 
-def challenge_today(site):
-    """Tonight's challenge word as of build time (the page recomputes it daily)."""
-    today = datetime.now(SEOUL).date()
-    words = site['challenges']
-    i = (today - date.fromisoformat(site['challenge_epoch'])).days % len(words)
-    return words[i], ('%s %d %s %d' % (today.strftime('%a'), today.day, today.strftime('%b'), today.year)).upper()
+def logo_svg(cls, k, rest, split=True):
+    """The logo as one inline SVG: K, then LYP and PARTNERS, Inc. (split, for the gate's
+    entrance) or both together."""
+    paths = (('<path class="%s" d="%s"></path><path class="lyp" d="%s"></path><path class="ptn" d="%s"></path>'
+              % (k, LOGO['k'], LOGO['lyp'], LOGO['ptn'])) if split else
+             ('<path class="%s" d="%s"></path><path class="%s" d="%s"></path>'
+              % (k, LOGO['k'], rest, LOGO['lyp'] + LOGO['ptn'])))
+    c = (' class="%s"' % cls) if cls else ''
+    return '<svg%s viewBox="%s" aria-hidden="true" focusable="false">%s</svg>' % (c, LOGO['viewBox'], paths)
+
+
+# The gate goes up before the first paint, with this browser's next entrance (see gate.js).
+GATE_SCRIPT = ('(function(){var r=document.documentElement,i=0;'
+               'try{i=parseInt(localStorage.getItem("klyp-entry"),10)||0;}catch(e){}'
+               'if(i<0||i>5)i=0;var n=[3,22,18,19,27,28][i];'
+               'r.classList.add("gate-open","g-rest","gate-first","gv"+(n<10?"0":"")+n);})();')
+
+
+def gate(brand):
+    """The KLYP gate: wall, logo, the field for the code, and the layers the entrances use."""
+    slots = ''.join('<span class="s s%d"><span class="ch"></span></span>' % i for i in range(5))
+    clone = '<div class="clone %%s"><div class="cbg"></div><div class="cl-main"><div class="cl-center">%s</div></div></div>' % \
+        logo_svg('', 'pk', 'pi', split=False)
+    return '\n'.join([
+        '<div class="gate" id="gate">',
+        '<div class="g-page">',
+        '<div class="g-bg"></div>',
+        '<div class="g-main"><div class="g-center">',
+        '<div class="mark-x"><div class="mark-y">',
+        '<button type="button" class="logo" id="gate-logo" aria-label="%s" aria-controls="gate-field" aria-expanded="false">' % E(brand),
+        logo_svg('', 'k', 'lyp'),
+        '<span class="sheen" aria-hidden="true"><span class="band"></span></span>',
+        '</button>',
+        '</div></div>',
+        '<div class="field" id="gate-field">',
+        '<input class="code" id="gate-code" type="text" tabindex="-1" autocomplete="off" autocapitalize="characters" '
+        'autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Code">',
+        '<span class="deco" aria-hidden="true"></span>',
+        '<span class="slots" aria-hidden="true">%s</span>' % slots,
+        '</div>',
+        '</div></div>',
+        '</div>',
+        '<div class="g-fx" aria-hidden="true">',
+        '<span class="lidline"></span>',
+        clone % 'lt',
+        clone % 'lb',
+        '<span class="dip"></span>',
+        '<div class="dust"></div>',
+        '</div>',
+        '</div>'])
 
 
 def build():
     data = json.load(open(os.path.join(ROOT, 'works.json'), encoding='utf-8'))
     site, works, storage = data['site'], data['works'], data.get('storage', [])
     n, s = len(works), len(storage)
-    year = site['updated'][:4]
-    lede = '%s web pages and artifacts made with Claude and ChatGPT, hung on one wall.' % word(n).capitalize()
-    js_data = json.dumps({'github': site['github'],
-                          'epoch': site['challenge_epoch'],
-                          'challenges': site['challenges'],
-                          'works': [{k: w[k] for k in ('id', 'no', 'code', 'title', 'url')} for w in works]},
+    brand, lede = site['brand'], site['lede']
+    js_data = json.dumps({'works': [{k: w[k] for k in ('id', 'no', 'code', 'title', 'url')} for w in works]},
                          ensure_ascii=False).replace('</', '<\\/')
     stored = '\n'.join('<li>%s%s</li>' % (LOCK, E(x['title'])) for x in storage)
-    tonight, today_label = challenge_today(site)
     hung = sorted((w for w in works if w.get('slot')), key=lambda w: w['slot'])
     slots = [w['slot'] for w in hung]
     assert len(set(slots)) == len(slots) and all(1 <= v <= HANG_SLOTS for v in slots), \
         'each slot from 1 to %d holds at most one work: %s' % (HANG_SLOTS, slots)
     hangs = '\n'.join(hang(w) for w in hung)
-    hangul = ''.join(sorted({c for w in works for c in w['title'] + w['short'] if '\uac00' <= c <= '\ud7a3'}))
+    hangul = ''.join(sorted({c for w in works for c in w['title'] + w['short'] if '가' <= c <= '힣'}))
     texts = '\n'.join(wall_text(w) for w in works)
-    codes = '\n<span aria-hidden="true">·</span>\n'.join(
-        '<button type="button" class="code" data-word="%s">%s</button>' % (E(w['code']), E(w['code'])) for w in works)
 
     page = '\n'.join([
         '<!doctype html>',
@@ -140,48 +185,50 @@ def build():
         '<head>',
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        '<title>%s · %s</title>' % (E(site['title']), E(site['owner'])),
+        '<title>%s</title>' % E(brand),
+        # Not for search engines yet.
+        '<meta name="robots" content="noindex, nofollow">',
         '<meta name="description" content="%s">' % E(lede),
-        '<meta name="theme-color" content="#0B0B0A">',
+        '<meta name="theme-color" content="#121110">',
         '<meta property="og:type" content="website">',
-        '<meta property="og:title" content="%s · %s">' % (E(site['title']), E(site['owner'])),
+        '<meta property="og:title" content="%s">' % E(brand),
         '<meta property="og:description" content="%s">' % E(lede),
         '<meta property="og:url" content="%s">' % E(site['url']),
         '<meta property="og:image" content="%s%s">' % (E(site['url']), stamp('assets/og.jpg')),
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">',
-        '<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">',
+        '<link rel="icon" href="%s" type="image/svg+xml">' % stamp('assets/favicon.svg'),
         '<link rel="preconnect" href="https://fonts.googleapis.com">',
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
         '<link rel="stylesheet" href="%s">' % E(FONTS),
     ] + (['<link rel="stylesheet" href="%s">' % E(KO_FONTS + quote(hangul))] if hangul else []) + [
         '<link rel="stylesheet" href="%s">' % stamp('assets/hub.css'),
-        '<script>',
-        '/* Decide before the first paint whether the door stands in front of the hall. */',
-        '(function(){var h=location.hash.slice(1).toLowerCase(),skip=false;'
-        'try{skip=localStorage.getItem("hub-door")==="skip";}catch(e){}'
-        'if(h==="door"||(!h&&!skip))document.documentElement.classList.add("door-open");})();',
-        '</script>',
+        '<link rel="stylesheet" href="%s">' % stamp('assets/gate.css'),
+        '<script>%s</script>' % GATE_SCRIPT,
+        '<script src="%s" defer></script>' % stamp('assets/gate.js'),
         '<script src="%s" defer></script>' % stamp('assets/hub.js'),
         '</head>',
         '<body>',
         '<div class="hall" id="hall">',
         '<section class="wall" id="wall" aria-labelledby="wall-title">',
+        '<div class="wall-bg" aria-hidden="true"></div>',
         '<header class="wall-edge wall-top mast">',
-        '<span>%s</span>' % E(site['owner'].upper()),
-        '<span class="mast-mid">PERMANENT COLLECTION · %s</span>' % year,
+        '<span class="corner" role="img" aria-label="%s">%s</span>' % (E(brand), logo_svg('', 'ck', 'ci', split=False)),
+        '<span class="mast-mid">NOW ON VIEW</span>',
         '<nav aria-label="Site">',
-        '<button type="button" class="link" id="to-door">DOOR</button>',
-        '<a href="%s" target="_blank" rel="noopener">GITHUB%s</a>' % (E(site['github']), ARROW),
+        '<button type="button" class="lockbtn" id="to-gate" aria-label="Lock the hall and return to the entrance" '
+        'title="Lock the hall and return to the entrance">%s</button>' % LOCK14,
         '</nav>',
         '</header>',
         '<div class="wall-title">',
-        '<p class="eyebrow">CLAUDE · CHATGPT</p>',
         '<h1 id="wall-title">%s</h1>' % E(site['title']),
         '<p class="lede">%s</p>' % E(lede),
         '</div>',
         '<div class="hangs">',
         hangs,
         '</div>',
+        '<div class="wall-fx" id="wall-fx" aria-hidden="true"></div>',
         '<div class="wall-pool" aria-hidden="true"></div>',
         '<footer class="wall-edge wall-bottom">',
         '<a href="#texts">WALL TEXTS%s</a>' % DOWN,
@@ -208,48 +255,17 @@ def build():
         stored,
         '</ul>',
         '</div>',
-        '<p class="hint">Type DOOR, or 0, anywhere in the hall to return to the entrance. A word such as RRG or 05 finds its piece.</p>',
+        '<p class="hint">A word such as RRG, or a number such as 05, typed anywhere in the hall finds its piece. The lock at the top right of the wall returns to the entrance.</p>',
         '</footer>',
         '</div>',
         '</div>',
-        '<div class="door" id="door" role="dialog" aria-modal="true" aria-label="%s, the door">' % E(site['title']),
-        '<div class="door-dark" aria-hidden="true"><div class="beam" id="beam"></div></div>',
-        '<div class="door-pool" aria-hidden="true"></div>',
-        '<header class="door-edge door-top">',
-        '<span>%s · %s</span>' % (E(site['owner'].upper()), E(site['title'].upper())),
-        '<span>SENTRY POST · <span id="door-date">%s</span></span>' % E(today_label),
-        '</header>',
-        '<main class="door-stage">',
-        '<div class="stage">',
-        '<span class="lamp" aria-hidden="true"></span>',
-        '<p class="door-eyebrow">TONIGHT’S CHALLENGE</p>',
-        '<h1 class="challenge"><span id="challenge">%s</span>?</h1>' % E(tonight),
-        '<form class="answer-form" id="door-form" autocomplete="off">',
-        '<label for="door-word">YOUR COUNTERSIGN</label>',
-        '<div class="answer">',
-        '<input id="door-word" name="word" type="text" maxlength="16" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">',
-        '<span class="mirror" aria-hidden="true"><span id="mirror"></span><span class="caret"></span></span>',
-        '</div>',
-        '<p class="said" id="door-said" aria-live="polite"></p>',
-        '</form>',
-        '<p class="door-lede">Answer with a work’s word and the light goes to it. Answer <button type="button" class="inline" id="door-enter">WORKS</button> and the lights come on.</p>',
-        '<p class="codes">',
-        codes,
-        '</p>',
-        '<label class="skip"><input type="checkbox" id="door-skip">Skip this door next time on this browser</label>',
-        '</div>',
-        '</main>',
-        '<footer class="door-edge door-bottom">',
-        '<span>A NEW CHALLENGE EVERY NIGHT</span>',
-        '<span>%d ON VIEW · %d IN STORAGE</span>' % (len(hung), s),
-        '</footer>',
-        '</div>',
+        gate(brand),
         '<script type="application/json" id="works-data">%s</script>' % js_data,
         '</body>',
         '</html>',
         ''])
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(page)
-    print('index.html: %d works, %d in storage, tonight %s' % (n, s, tonight))
+    print('index.html: %d works, %d hung, %d in storage' % (n, len(hung), s))
 
 
 if __name__ == '__main__':
