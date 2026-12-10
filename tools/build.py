@@ -2,8 +2,8 @@
 """Render index.html from works.json.
 
 Run from anywhere:  python3 tools/build.py
-A work with a "slot" (1 to 10) hangs on the wall in that place (p1 to p10 in
-assets/hub.css: p1 to p5 are the top row from left to right, p6 to p10 the
+A work with a "slot" (1 to 11) hangs on the wall in that place (p1 to p11 in
+assets/hub.css: p1 to p5 are the top row from left to right, p6 to p11 the
 bottom row); a work without one appears only in the wall texts. The door is
 the same wall with the lights out, and the hall is the wall lit, with the
 wall texts below it in the order of their numbers. Codes and numbers in
@@ -33,7 +33,7 @@ DOWN = ('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none
 LOCK = ('<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         '<rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>')
-HANG_SLOTS = 10
+HANG_SLOTS = 11
 # Side bearings of Instrument Serif Italic, in em: how far the ink of a glyph
 # sits inside (positive) or past (negative) its own box. The plate pads its
 # first figure and its last letter by these, so the gap between the border and

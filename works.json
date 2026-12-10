@@ -4,7 +4,7 @@
     "title": "Works",
     "url": "https://tlzkrh1029.github.io/",
     "github": "https://github.com/tlzkrh1029",
-    "updated": "2026-11-27",
+    "updated": "2026-12-10",
     "challenge_epoch": "2026-11-04",
     "challenges": [
       "Lantern", "Vellum", "Ember", "Harbor", "Meridian", "Graphite", "Cinder", "Vesper", "Juniper", "Lodestar",
@@ -155,6 +155,20 @@
       "tools": ["Claude"],
       "date": "2026-11-27",
       "desc": "The lines worth watching, picked from a Discord research channel, kept on top with their charts and checked against every candle."
+    },
+    {
+      "id": "macro",
+      "no": 11,
+      "slot": 11,
+      "code": "US_RATES",
+      "title": "US Rates Macro Risk",
+      "short": "US Rates Macro Risk",
+      "url": "https://claude.ai/artifact/9RBKXFqm3J2NTvFSxBtVb7",
+      "shot": "assets/shots/macro.jpg",
+      "platform": "Claude artifact",
+      "tools": ["Claude"],
+      "date": "2026-12-10",
+      "desc": "Why US rates are moving, and whether the shock is spreading to risk assets, read week by week."
     }
   ],
   "storage": [
