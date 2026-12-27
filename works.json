@@ -125,14 +125,14 @@
       "no": 9,
       "slot": 9,
       "code": "MK_WEEK",
-      "title": "Reading Notes · Maekyung Economy No. 2374",
+      "title": "Reading Notes · Maekyung Economy Weekly Library",
       "short": "Reading Notes",
-      "url": "https://claude.ai/artifact/BbcAmMEhpbkvUMAUYhJaCW",
+      "url": "https://claude.ai/artifact/WrdG9nh5mXwNFGYn1GNVtc",
       "shot": "assets/shots/readnote.jpg",
       "platform": "Claude artifact",
       "tools": ["Claude"],
-      "date": "2026-09-24",
-      "desc": "Only the highlighted passages of one weekly magazine issue, carried over to a single page."
+      "date": "2026-12-27",
+      "desc": "The 2026 issues of a weekly magazine on one shelf. A cover turns from grey to color once its reading note is done, and the note opens from there."
     },
     {
       "id": "memory",
@@ -164,7 +164,6 @@
     }
   ],
   "storage": [
-    { "title": "TD Sequential Screener" },
-    { "title": "Maekyung Economy Weekly Library" }
+    { "title": "TD Sequential Screener" }
   ]
 }
