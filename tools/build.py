@@ -249,7 +249,7 @@ def build():
         '<div class="storage-row">',
         '<div class="storage-head">',
         '<h2>In storage</h2>',
-        '<p>%s works not yet on view.</p>' % word(s).capitalize(),
+        '<p>%s %s not yet on view.</p>' % (word(s).capitalize(), 'work' if s == 1 else 'works'),
         '</div>',
         '<ul>',
         stored,
