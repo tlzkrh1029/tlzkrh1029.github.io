@@ -69,14 +69,14 @@
       "no": 5,
       "slot": 10,
       "code": "CT_MRI",
-      "title": "Father's CT and MRI Record",
-      "short": "CT · MRI Record",
-      "url": "https://claude.ai/artifact/QXoP6hG3nSFPnq6Gwjkg9U",
+      "title": "CT and MRI Records",
+      "short": "CT · MRI Records",
+      "url": "https://claude.ai/artifact/2jy4mE7nFFrbC59rpnkwf3",
       "shot": "assets/shots/ctmri.jpg",
       "platform": "Claude artifact",
       "tools": ["Claude"],
-      "date": "2026-11-11",
-      "desc": "Abdominal CT and brain MRI from 2024 on, laid out as comparison sheets, with the regions worth watching marked and every mark labelled by where it came from."
+      "date": "2026-12-25",
+      "desc": "One entrance to two imaging records, LYP and KJY. Pick a person on the cover, or go straight to a CT, MRI, PET or X-ray set and its summary table."
     },
     {
       "id": "cryptolib",
